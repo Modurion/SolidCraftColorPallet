@@ -8,21 +8,21 @@ The four actions have original theme-aware icons using the SolidCraft SVG palett
 
 | Action | Behavior |
 |---|---|
-| Auto Color | Assign palette colors to eligible bodies; keep already managed colors when stability is enabled. |
-| Shuffle Colors | Reassign eligible palette colors; prefer a different color. |
-| Color Settings | Set palette, scope, preservation, adjacency preference and stability. Settings are per-user and shared across documents. |
-| Reset Colors | Restore the previous body appearances tracked in this document, irrespective of active scope. Leave later manual changes intact. |
+| <img src="package/solid-color-palet/icons/auto-color.svg" width="28" alt="Palette icon"> Auto Color | Assign palette colors to eligible bodies; keep already managed colors when stability is enabled. |
+| <img src="package/solid-color-palet/icons/shuffle-colors.svg" width="28" alt="Shuffle icon"> Shuffle Colors | Reassign eligible palette colors; prefer a different color. |
+| <img src="package/solid-color-palet/icons/color-settings.svg" width="28" alt="Settings icon"> Color Settings | Set palette, scope, preservation, adjacency preference and stability. Settings are per-user and shared across documents. |
+| <img src="package/solid-color-palet/icons/reset-colors.svg" width="28" alt="Reset icon"> Reset Colors | Restore the previous body appearances tracked in this document, irrespective of active scope. Leave later manual changes intact. |
 
 Settings: all bodies, visible bodies, selected bodies or components, or color by component definition. Manually applied colors and imported/component/face looks are protected by default. Turning protection off allows replacing body looks; it does not edit face or component overrides. Repeated occurrences of the same body definition share the assigned look.
 
 ### Palettes
 
-| Name | Hex colors |
+| Palette | Color swatches |
 |---|---|
-| CAD Soft (default) | 66C2A5 FC8D62 8DA0CB E78AC3 A6D854 FFD92F E5C494 B3B3B3 |
-| Technical Muted | CC6677 332288 DDCC77 117733 88CCEE 882255 44AA99 999933 AA4499 |
-| Technical Bright | 4477AA EE6677 228833 CCBB44 66CCEE AA3377 BBBBBB |
-| Engineering Pastel | 8FAFC8 D6A28D 9BBDA2 B2A0C8 D6C18A C99FAE 8DBDBD B9AF9C |
+| CAD Soft (default) | ![CAD Soft (default) — #66C2A5, #FC8D62, #8DA0CB, #E78AC3, #A6D854, #FFD92F, #E5C494, #B3B3B3](assets/palettes/cad-soft.svg) |
+| Technical Muted | ![Technical Muted — #CC6677, #332288, #DDCC77, #117733, #88CCEE, #882255, #44AA99, #999933, #AA4499](assets/palettes/technical-muted.svg) |
+| Technical Bright | ![Technical Bright — #4477AA, #EE6677, #228833, #CCBB44, #66CCEE, #AA3377, #BBBBBB](assets/palettes/technical-bright.svg) |
+| Engineering Pastel | ![Engineering Pastel — #8FAFC8, #D6A28D, #9BBDA2, #B2A0C8, #D6C18A, #C99FAE, #8DBDBD, #B9AF9C](assets/palettes/engineering-pastel.svg) |
 
 Inspired by qualitative palettes [ColorBrewer Set2](https://colorbrewer2.org/#type=qualitative&scheme=Set2&n=8), [Paul Tol's qualitative schemes](https://personal.sron.nl/~pault/), and [Glasbey's distinct-color method](https://doi.org/10.1002/col.20327). Engineering Pastel is a project-designed palette. The algorithm prioritizes unused colors, then CIELAB (Delta E76) separation; nearby world-space bounding boxes are a coarse adjacency proxy, not a contact solver. Palette reuse is unavoidable on larger models. Palette choice is a visualization aid, not a safety/inspection code or accessibility certification.
 
