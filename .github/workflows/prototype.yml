@@ -1,0 +1,52 @@
+name: Prototype build and verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install WASM target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Unit tests and build
+        run: |
+          cargo test
+          cargo build --release --target wasm32-unknown-unknown
+      - name: Fetch pinned tools and validate checksums
+        run: |
+          curl -fsSLo /tmp/wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.264.0/wasm-tools-1.264.0-x86_64-linux.tar.gz
+          echo "cd8f0476b2cf39b5ea938b1617cfd26b288323049ba623db111b49da718fd4a1  /tmp/wasm-tools.tar.gz" | sha256sum -c
+          tar -xzf /tmp/wasm-tools.tar.gz -C /tmp
+          find /tmp/wasm-tools-1.264.0-x86_64-linux -name wasm-tools -type f -exec cp {} /tmp/wasm-tools \;
+          curl -fsSLo /tmp/solidcraft-cli.tar.gz https://github.com/tangency-labs/solidcraft/releases/download/v0.68.0/solidcraft-cli-0.68.0-linux-x86_64.tar.gz
+          echo "84ed8fd2a6be37b5229dd54c8ce30a36759a6752ed6f496594a99c52fe27056c  /tmp/solidcraft-cli.tar.gz" | sha256sum -c
+          mkdir /tmp/sc-cli
+          tar -xzf /tmp/solidcraft-cli.tar.gz -C /tmp/sc-cli
+          find /tmp/sc-cli -type f -name solidcraft-cli -exec cp {} /tmp/solidcraft-cli \;
+          chmod +x /tmp/wasm-tools /tmp/solidcraft-cli
+      - name: Build native plugin and verify on disposable designs
+        run: |
+          /tmp/wasm-tools component new target/wasm32-unknown-unknown/release/solidcraft_color_palet.wasm -o package/solid-color-palet/plugin.wasm
+          /tmp/solidcraft-cli run fixtures/three-boxes.json --save package/solid-color-palet/tests/three-boxes.design.json --quiet
+          /tmp/solidcraft-cli plugin check package/solid-color-palet
+          /tmp/solidcraft-cli plugin test package/solid-color-palet --require-cases --json
+      - name: Package installable prototype
+        run: |
+          mkdir -p dist
+          cd package
+          zip -r ../dist/SolidCraftColorPalet-0.1.1.zip solid-color-palet/plugin.json solid-color-palet/plugin.wasm solid-color-palet/icons
+          cd ..
+          /tmp/solidcraft-cli plugin check dist/SolidCraftColorPalet-0.1.1.zip --json > /tmp/packaged-plugin-check.json
+          cat /tmp/packaged-plugin-check.json
+          python3 -c 'import json; d=json.load(open("/tmp/packaged-plugin-check.json")); assert d["ok"] and not d["problems"], d'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SolidCraftColorPalet-0.1.1-download
+          path: dist/SolidCraftColorPalet-0.1.1.zip
+          if-no-files-found: error

@@ -1,0 +1,20 @@
+{
+  "entry": "auto-color",
+  "design": "three-boxes.design.json",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "changed": 2,
+        "skipped": 1,
+        "body_definitions": 3
+      }
+    },
+    "model": {
+      "body_count": 3,
+      "total": {
+        "volume_mm3": 3000
+      }
+    }
+  }
+}

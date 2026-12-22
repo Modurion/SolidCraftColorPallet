@@ -1,0 +1,173 @@
+{
+  "id": "solid-color-palet",
+  "name": "SolidCraft Color Palet",
+  "version": "0.1.1",
+  "description": "Apply stable, distinguishable engineering palettes to bodies without changing geometry or physical materials.",
+  "min_host_version": "0.68.0",
+  "capabilities": [
+    "commands@0.2",
+    "storage@0.1",
+    "user-storage@0.1",
+    "dialog@0.1"
+  ],
+  "runtime": {
+    "module": "plugin.wasm",
+    "data_format": 1,
+    "commands": [
+      "document.inspect",
+      "component.list",
+      "appearance.list",
+      "appearance.chain",
+      "inspect.measure",
+      "selection.get",
+      "appearance.assign",
+      "storage.get",
+      "storage.set"
+    ],
+    "entries": [
+      {
+        "name": "auto-color",
+        "effect": "edit",
+        "model_group": false,
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "View",
+            "label": "Auto Color"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "x-solidcraft-dialog": false,
+          "x-solidcraft-icon": "icons/auto-color.svg"
+        }
+      },
+      {
+        "name": "shuffle-colors",
+        "effect": "edit",
+        "model_group": false,
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "View",
+            "label": "Shuffle Colors"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "x-solidcraft-dialog": false,
+          "x-solidcraft-icon": "icons/shuffle-colors.svg"
+        }
+      },
+      {
+        "name": "color-settings",
+        "effect": "edit",
+        "model_group": false,
+        "dialog_hook": true,
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "View",
+            "label": "Color Settings"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "palette": {
+              "type": "string",
+              "title": "Palette",
+              "oneOf": [
+                {
+                  "const": "cad-soft",
+                  "title": "CAD Soft"
+                },
+                {
+                  "const": "technical-muted",
+                  "title": "Technical Muted"
+                },
+                {
+                  "const": "technical-bright",
+                  "title": "Technical Bright"
+                },
+                {
+                  "const": "engineering-pastel",
+                  "title": "Engineering Pastel"
+                }
+              ],
+              "default": "cad-soft"
+            },
+            "scope": {
+              "type": "string",
+              "title": "Scope",
+              "oneOf": [
+                {
+                  "const": "all",
+                  "title": "All bodies"
+                },
+                {
+                  "const": "visible",
+                  "title": "Visible bodies"
+                },
+                {
+                  "const": "selected",
+                  "title": "Selected bodies / components"
+                },
+                {
+                  "const": "components",
+                  "title": "Same color per component definition"
+                }
+              ],
+              "default": "all"
+            },
+            "preserve": {
+              "type": "boolean",
+              "title": "Preserve existing appearances",
+              "default": true,
+              "description": "Skip existing custom body, face, imported and component appearances."
+            },
+            "adjacency": {
+              "type": "boolean",
+              "title": "Separate neighboring bodies",
+              "default": true,
+              "description": "Prefer perceptually different colors for nearby bounding boxes."
+            },
+            "stable": {
+              "type": "boolean",
+              "title": "Keep previously assigned colors",
+              "default": true,
+              "description": "Auto Color keeps plugin colors; Shuffle Colors explicitly recolors."
+            }
+          },
+          "x-solidcraft-icon": "icons/color-settings.svg"
+        }
+      },
+      {
+        "name": "reset-colors",
+        "effect": "edit",
+        "model_group": false,
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "View",
+            "label": "Reset Colors"
+          }
+        ],
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "x-solidcraft-dialog": false,
+          "x-solidcraft-icon": "icons/reset-colors.svg"
+        }
+      }
+    ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 32,
+      "deadline_ms": 15000,
+      "host_calls": 256
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+# Local logs
+*.log
+# Add language-specific build, cache and dependency directories after selecting a stack.
+
+# Generated prototype outputs
+/target/
+/dist/
+/package/*/*.wasm
+/package/*/tests/*.sc
+
+/package/*/tests/*.design.json

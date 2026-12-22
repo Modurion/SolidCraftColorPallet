@@ -1,0 +1,17 @@
+{
+  "entry": "color-settings",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "settings": {
+          "palette": "cad-soft",
+          "scope": "all",
+          "preserve": true,
+          "adjacency": true,
+          "stable": true
+        }
+      }
+    }
+  }
+}

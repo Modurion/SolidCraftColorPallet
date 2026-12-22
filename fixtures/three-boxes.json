@@ -1,0 +1,56 @@
+{
+  "commands": [
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 10,
+        "width": 10,
+        "height": 10,
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "name": "A"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 10,
+        "width": 10,
+        "height": 10,
+        "corner": [
+          11,
+          0,
+          0
+        ],
+        "name": "B"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 10,
+        "width": 10,
+        "height": 10,
+        "corner": [
+          22,
+          0,
+          0
+        ],
+        "name": "C"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Body3"
+        ],
+        "color": "#343434",
+        "name": "Manual"
+      }
+    }
+  ]
+}

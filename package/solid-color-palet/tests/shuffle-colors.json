@@ -1,0 +1,12 @@
+{
+  "entry": "shuffle-colors",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "changed": 0,
+        "body_definitions": 0
+      }
+    }
+  }
+}
