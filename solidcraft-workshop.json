@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "solid-color-palet",
+  "name": "SolidCraft Color Palet",
+  "kind": "plugin",
+  "version": "0.1.1",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.68.0",
+  "summary": "Automatically color CAD bodies and assemblies with distinguishable engineering palettes without changing geometry or physical materials.",
+  "description": "README.md",
+  "category": "productivity",
+  "tags": [
+    "colors",
+    "appearance",
+    "engineering",
+    "assemblies",
+    "visualization",
+    "cad"
+  ],
+  "permissions": [],
+  "files": [
+    {
+      "asset": "solid-color-palet-0.1.1.zip",
+      "role": "package"
+    },
+    {
+      "path": "assets/screenshots/colored.png",
+      "role": "image"
+    },
+    {
+      "path": "assets/screenshots/grey-before.png",
+      "role": "image"
+    },
+    {
+      "path": "assets/screenshots/ribbon-buttons.png",
+      "role": "image"
+    },
+    {
+      "path": "assets/screenshots/settings-colors.png",
+      "role": "image"
+    }
+  ]
+}

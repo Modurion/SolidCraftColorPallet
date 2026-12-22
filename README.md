@@ -1,6 +1,6 @@
 # SolidCraft Color Palet
 
-Native SolidCraft add-in prototype (0.1.1) for visually distinguishing bodies in parts and assemblies. No geometry, constraints, timeline features, or physical material properties are changed.
+Native SolidCraft add-in (early development) for visually distinguishing bodies in parts and assemblies. No geometry, constraints, timeline features, or physical material properties are changed.
 
 ## Before and after
 
@@ -12,7 +12,7 @@ Native SolidCraft add-in prototype (0.1.1) for visually distinguishing bodies in
 
 ![SolidCraft View ribbon with Auto Color, Shuffle Colors, Color Settings and Reset Colors](assets/screenshots/ribbon-buttons.png)
 
-The four actions have original theme-aware icons using the SolidCraft SVG palette. Version 0.1.1 changes only the presentation and package version.
+The four actions have original theme-aware icons using the SolidCraft SVG palette.
 
 | Action | Behavior |
 |---|---|
@@ -38,14 +38,15 @@ Settings: all bodies, visible bodies, selected bodies or components, or color by
 
 Inspired by qualitative palettes [ColorBrewer Set2](https://colorbrewer2.org/#type=qualitative&scheme=Set2&n=8), [Paul Tol's qualitative schemes](https://personal.sron.nl/~pault/), and [Glasbey's distinct-color method](https://doi.org/10.1002/col.20327). Engineering Pastel is a project-designed palette. The algorithm prioritizes unused colors, then CIELAB (Delta E76) separation; nearby world-space bounding boxes are a coarse adjacency proxy, not a contact solver. Palette reuse is unavoidable on larger models. Palette choice is a visualization aid, not a safety/inspection code or accessibility certification.
 
-## Install a successful CI build
+## Install
 
-1. Open [Actions](https://github.com/Modurion/SolidCraftColorPallet/actions), select the latest successful Prototype build and verification run, and download the artifact named `SolidCraftColorPalet-0.1.1-download`.
-2. Extract the *inner* plugin ZIP, `SolidCraftColorPalet-0.1.1.zip`, from the downloaded workflow artifact.
-3. In SolidCraft 0.68.0 or later, choose Preferences > Plugins > Install plugin…, select that ZIP and review the command permissions.
-4. Open View. Test on a copy or disposable design first. Use Reset Colors before uninstalling if you want to restore pre-plugin body colors.
+1. Download the checked installable ZIP from the [latest GitHub Release](https://github.com/Modurion/SolidCraftColorPallet/releases/latest) (for example, `solid-color-palet-0.1.1.zip`).
+2. In SolidCraft 0.68.0 or later, choose Preferences > Plugins > Install plugin…, select that ZIP and review the command permissions.
+3. Open View. Test on a copy or disposable design first. Use Reset Colors before uninstalling if you want to restore pre-plugin body colors.
 
-This is a prototype distributed through CI rather than a stable release. The package is generated only after passing the CI checks. Version 0.1.1 passed four unit tests and five native SolidCraft cases, including validation of the final ZIP and icon declarations, during prototype development. The project owner confirmed successful desktop use and update. Detailed save/reopen, Undo and repeated-component acceptance remain pending.
+The release package includes an update link to this public repository. Existing installations of the earlier CI-only build can install the release ZIP once to adopt that link. Future newer releases can be offered from Preferences > Plugins.
+
+The plugin is still in early development. Each released ZIP must pass unit tests, five native SolidCraft cases, the package check and SHA-256 verification. Detailed save/reopen, Undo and repeated-component acceptance remain pending.
 
 ## Build and verification
 
@@ -65,6 +66,12 @@ Prototype limits: up to 100 body definitions/world occurrences and 1024 saved co
 
 SolidCraft API: [plugin guide](https://github.com/tangency-labs/solidcraft/blob/v0.68.0/docs/book/src/dev/plugins.md).
 
-## Third-party attribution
+## Release process
 
-The [WIT interface](wit/plugin.wit) is a reduced compatible subset of the [SolidCraft v0.68.0 interface definition](https://github.com/tangency-labs/solidcraft/blob/v0.68.0/crates/craft-plugin/wit/plugin.wit), which is licensed under [Apache-2.0](wit/LICENSE-Apache-2.0.txt). Unused interfaces and types were removed; the imported command, control, user-storage and exported entry/dialog function signatures remain unchanged. This upstream license applies to the WIT interface; no separate source-code license has been selected for the plugin itself.
+Update the matching versions in `Cargo.toml`, `package/solid-color-palet/plugin.json` and `solidcraft-workshop.json`, including the versioned release asset filename in the Workshop manifest, and record the changes in the changelog. Push to `main` or publish a matching `v<version>` tag. The workflow builds and validates the package before creating a stable release for a new version. Existing releases are never overwritten. The Workshop can then refresh from the release.
+
+## Licence and third-party attribution
+
+Copyright (c) 2026 Modurion. The project is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for upstream attribution. This is an independent add-in, not an official Tangency Labs product.
+
+The [WIT interface](wit/plugin.wit) is a reduced compatible subset of the [SolidCraft v0.68.0 interface definition](https://github.com/tangency-labs/solidcraft/blob/v0.68.0/crates/craft-plugin/wit/plugin.wit), which is licensed under [Apache-2.0](wit/LICENSE-Apache-2.0.txt). Unused interfaces and types were removed; the imported command, control, user-storage and exported entry/dialog function signatures remain unchanged. The interface is retained under the upstream Apache-2.0 licence.

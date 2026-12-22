@@ -169,5 +169,8 @@
       "deadline_ms": 15000,
       "host_calls": 256
     }
+  },
+  "updates": {
+    "github": "Modurion/SolidCraftColorPallet"
   }
 }

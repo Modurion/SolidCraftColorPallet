@@ -1,17 +1,56 @@
-name: Prototype build and verification
+name: Build, test and release
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a verified release for the version on main
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      asset: ${{ steps.metadata.outputs.asset }}
+      commit: ${{ steps.metadata.outputs.commit }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate release and Workshop metadata
+        id: metadata
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, tomllib
+          from pathlib import Path
+          plugin = json.loads(Path("package/solid-color-palet/plugin.json").read_text())
+          workshop = json.loads(Path("solidcraft-workshop.json").read_text())
+          cargo = tomllib.loads(Path("Cargo.toml").read_text())["package"]
+          version = plugin["version"]
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+          assert version == workshop["version"] == cargo["version"]
+          assert plugin["id"] == workshop["id"] and plugin["name"] == workshop["name"]
+          assert plugin["min_host_version"] == workshop["min_app_version"]
+          assert cargo["license"] == workshop["licence"] == "Apache-2.0"
+          assert plugin["updates"]["github"] == "Modurion/SolidCraftColorPallet"
+          assert Path("LICENSE").is_file() and Path("NOTICE").is_file()
+          asset = f'{plugin["id"]}-{version}.zip'
+          assert [f["asset"] for f in workshop["files"] if f["role"] == "package"] == [asset]
+          assert all(Path(f["path"]).is_file() for f in workshop["files"] if f["role"] == "image")
+          ref = os.environ["GITHUB_REF"]
+          if ref.startswith("refs/tags/"):
+              assert ref == f"refs/tags/v{version}", "Tag and manifest versions must match"
+          commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"version={version}\nasset={asset}\ncommit={commit}", file=out)
+          PY
       - name: Install WASM target
         run: rustup target add wasm32-unknown-unknown
       - name: Unit tests and build
@@ -36,17 +75,106 @@ jobs:
           /tmp/solidcraft-cli run fixtures/three-boxes.json --save package/solid-color-palet/tests/three-boxes.design.json --quiet
           /tmp/solidcraft-cli plugin check package/solid-color-palet
           /tmp/solidcraft-cli plugin test package/solid-color-palet --require-cases --json
-      - name: Package installable prototype
+      - name: Include dependency licence and notice files
+        run: |
+          cargo metadata --format-version 1 --filter-platform wasm32-unknown-unknown > /tmp/cargo-metadata.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/cargo-metadata.json").read_text())
+          parts = ["Dependency licence and notice files from Cargo packages.\n"]
+          for crate in sorted(data["packages"], key=lambda p: (p["name"], p["version"])):
+              if crate["source"] is None:
+                  continue
+              root = Path(crate["manifest_path"]).parent
+              candidates = {p for p in root.iterdir() if p.is_file() and p.name.upper().startswith(("LICENSE", "LICENCE", "COPYRIGHT", "NOTICE", "COPYING"))}
+              if crate.get("license_file"):
+                  candidates.add(root / crate["license_file"])
+              parts.append(f'\n{"=" * 72}\n{crate["name"]} {crate["version"]} — {crate.get("license") or "see licence file"}\n')
+              for licence in sorted(candidates):
+                  if licence.is_file():
+                      parts.append(f"\n--- {licence.name} ---\n{licence.read_text(encoding='utf-8', errors='replace')}\n")
+          Path("package/solid-color-palet/THIRD-PARTY-LICENSES.txt").write_text("".join(parts), encoding="utf-8")
+          PY
+      - name: Package and validate the installable ZIP
+        env:
+          ASSET: ${{ steps.metadata.outputs.asset }}
         run: |
           mkdir -p dist
+          cp LICENSE NOTICE package/solid-color-palet/
           cd package
-          zip -r ../dist/SolidCraftColorPalet-0.1.1.zip solid-color-palet/plugin.json solid-color-palet/plugin.wasm solid-color-palet/icons
+          zip -r "../dist/$ASSET" solid-color-palet/plugin.json solid-color-palet/plugin.wasm solid-color-palet/icons solid-color-palet/LICENSE solid-color-palet/NOTICE solid-color-palet/THIRD-PARTY-LICENSES.txt
           cd ..
-          /tmp/solidcraft-cli plugin check dist/SolidCraftColorPalet-0.1.1.zip --json > /tmp/packaged-plugin-check.json
+          /tmp/solidcraft-cli plugin check "dist/$ASSET" --json > /tmp/packaged-plugin-check.json
           cat /tmp/packaged-plugin-check.json
           python3 -c 'import json; d=json.load(open("/tmp/packaged-plugin-check.json")); assert d["ok"] and not d["problems"], d'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SolidCraftColorPalet-0.1.1-download
-          path: dist/SolidCraftColorPalet-0.1.1.zip
+          name: solid-color-palet-${{ steps.metadata.outputs.version }}-download
+          path: dist/${{ steps.metadata.outputs.asset }}
           if-no-files-found: error
+  release:
+    name: Publish verified release
+    needs: build
+    if: >-
+      github.repository == 'Modurion/SolidCraftColorPallet' &&
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+      ASSET: ${{ needs.build.outputs.asset }}
+      COMMIT: ${{ needs.build.outputs.commit }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: solid-color-palet-${{ needs.build.outputs.version }}-download
+          path: dist
+      - name: Publish release without overwriting existing versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          ENDPOINT="repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
+          if gh api "$ENDPOINT" > /tmp/existing.json 2>/tmp/release-error; then
+            jq -e --arg asset "$ASSET" '.draft == false and .prerelease == false and any(.assets[]; .name == $asset and ((.digest // "") | startswith("sha256:")))' /tmp/existing.json
+            echo "Release $TAG already exists with the expected asset; leaving it untouched."
+            exit 0
+          elif ! grep -q 'HTTP 404' /tmp/release-error; then
+            cat /tmp/release-error >&2
+            exit 1
+          fi
+          # The Workshop reads its version from main before fetching files at the tag.
+          MAIN_VERSION="$(gh api "repos/$GITHUB_REPOSITORY/contents/solidcraft-workshop.json?ref=main" --jq .content | base64 -d | jq -r .version)"
+          test "$MAIN_VERSION" = "$VERSION"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/tmp/tag.json 2>/tmp/tag-error; then
+            TAG_COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+            test "$TAG_COMMIT" = "$COMMIT"
+            TAG_OPTIONS=(--verify-tag)
+          elif grep -q 'HTTP 404' /tmp/tag-error; then
+            TAG_OPTIONS=(--target "$COMMIT")
+          else
+            cat /tmp/tag-error >&2
+            exit 1
+          fi
+          gh release create "$TAG" "dist/$ASSET" --repo "$GITHUB_REPOSITORY" \
+            "${TAG_OPTIONS[@]}" --title "SolidCraft Color Palet $TAG" --latest \
+            --notes "Verified SolidCraft add-in for body color assignment. Download $ASSET and install it from Preferences > Plugins. See CHANGELOG.md for changes. Licensed under Apache-2.0."
+          EXPECTED="sha256:$(sha256sum "dist/$ASSET" | cut -d' ' -f1)"
+          for attempt in 1 2 3 4 5; do
+            ACTUAL="$(gh api "$ENDPOINT" | jq -r --arg asset "$ASSET" '.assets[] | select(.name == $asset) | .digest // empty')"
+            if [[ "$ACTUAL" == "$EXPECTED" ]]; then
+              echo "Release SHA-256 verified: $ACTUAL"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Release digest was missing or did not match $EXPECTED" >&2
+          exit 1

@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.1.1 — prototype candidate (2026-12-22)
+## 0.1.1 — first public release (2026-12-22)
+- Publish under Apache-2.0 with upstream attribution.
+- Add SolidCraft Workshop metadata and the screenshot gallery.
+- Add GitHub update discovery and a version-matched, verified release workflow.
 - Four custom theme-aware ribbon SVGs: painter's palette, crossed shuffle arrows, gear and circular reset arrow.
 - Include icons in the installable ZIP and validate the final package, including icon checks.
 - Distinguish the outer Actions download name from the inner installable ZIP.
