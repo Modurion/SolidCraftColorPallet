@@ -6,7 +6,7 @@ Native SolidCraft add-in prototype (0.1.1) for visually distinguishing bodies in
 
 | Before — default grey | After — palette applied |
 |---|---|
-| ![Assembly before applying a palette](assets/screenshots/grey-before.webp) | ![Assembly after applying the Engineering Pastel palette](assets/screenshots/colored.png) |
+| <img src="assets/screenshots/grey-before.png" width="450" alt="Assembly before applying a palette"> | <img src="assets/screenshots/colored.png" width="450" alt="Assembly after applying the Engineering Pastel palette"> |
 
 ## View ribbon
 
@@ -20,6 +20,10 @@ The four actions have original theme-aware icons using the SolidCraft SVG palett
 | <img src="package/solid-color-palet/icons/shuffle-colors.svg" width="28" alt="Shuffle icon"> Shuffle Colors | Reassign eligible palette colors; prefer a different color. |
 | <img src="package/solid-color-palet/icons/color-settings.svg" width="28" alt="Settings icon"> Color Settings | Set palette, scope, preservation, adjacency preference and stability. Settings are per-user and shared across documents. |
 | <img src="package/solid-color-palet/icons/reset-colors.svg" width="28" alt="Reset icon"> Reset Colors | Restore the previous body appearances tracked in this document, irrespective of active scope. Leave later manual changes intact. |
+
+### Color settings
+
+![Color Settings dialog showing palette, scope and appearance options](assets/screenshots/settings-colors.png)
 
 Settings: all bodies, visible bodies, selected bodies or components, or color by component definition. Manually applied colors and imported/component/face looks are protected by default. Turning protection off allows replacing body looks; it does not edit face or component overrides. Repeated occurrences of the same body definition share the assigned look.
 
