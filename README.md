@@ -2,7 +2,15 @@
 
 Native SolidCraft add-in prototype (0.1.1) for visually distinguishing bodies in parts and assemblies. No geometry, constraints, timeline features, or physical material properties are changed.
 
+## Before and after
+
+| Before — default grey | After — palette applied |
+|---|---|
+| ![Assembly before applying a palette](assets/screenshots/grey-before.webp) | ![Assembly after applying the Engineering Pastel palette](assets/screenshots/colored.png) |
+
 ## View ribbon
+
+![SolidCraft View ribbon with Auto Color, Shuffle Colors, Color Settings and Reset Colors](assets/screenshots/ribbon-buttons.png)
 
 The four actions have original theme-aware icons using the SolidCraft SVG palette. Version 0.1.1 changes only the presentation and package version.
 
